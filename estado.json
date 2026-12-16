@@ -1,4 +1,11 @@
 {
-  "offset": 0,
-  "usuarios": {}
+  "offset": 999164913,
+  "usuarios": {
+    "8836041530": {
+      "spot": "punta_lara",
+      "deportes": [],
+      "pausa": false,
+      "avisados": []
+    }
+  }
 }
