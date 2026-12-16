@@ -1,0 +1,23 @@
+{
+  "offset": 5,
+  "usuarios": {
+    "42": {
+      "spot": "puerto_velas",
+      "deportes": [
+        "kite",
+        "kite_foil"
+      ],
+      "pausa": false,
+      "avisados": [
+        "2026-12-16|ahora"
+      ],
+      "ultimo_pilote": {
+        "fecha": "2026-12-16",
+        "kn": 17.2,
+        "dir": 100.0,
+        "cuando": "2026-12-16T08:45:00-03:00",
+        "desde": "2026-12-16T09:00:00-03:00"
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+name: Alertas de viento
+
+on:
+  schedule:
+    # Cada 30 min de 6 a 23:30 hora argentina (09-02 UTC). De noche no avisa, así que no corre:
+    # con eso entra holgado en los 2000 minutos gratis por mes de un repo privado.
+    - cron: "*/30 0-2,9-23 * * *"
+  workflow_dispatch:          # para correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write             # para guardar estado, historial y cache del WRF
+
+concurrency:
+  group: alertas
+  cancel-in-progress: false
+
+jobs:
+  chequear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Chequear viento y mandar avisos
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: python bot.py
+      - name: Guardar estado
+        run: |
+          git config user.name "alertas-bot"
+          git config user.email "alertas-bot@users.noreply.github.com"
+          for f in estado.json historial.json wrf_cache.json; do [ -f "$f" ] && git add "$f"; done
+          git diff --cached --quiet || (git commit -m "Actualizar estado" && git push)
