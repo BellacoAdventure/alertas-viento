@@ -42,8 +42,21 @@ AYUDA = (
     "/deporte – kite, kite foil o wing\n"
     "/pronostico – ver cómo viene hoy y mañana\n"
     "/modelos – qué modelo le viene pegando más en Norden\n"
-    "/pausa – dejar de recibir avisos (y /seguir para volver)"
+    "/pausa – dejar de recibir avisos (y /seguir para volver)\n"
+    "/prueba – ver cómo llegan los avisos"
 )
+
+
+EJEMPLOS = [
+    "Cheee, organizate el día que hoy sopla! 🪁\n"
+    "Arranca a eso de las 15 y sopla hasta que cae el sol.\n"
+    "El prono marca que va a estar fuerte!! 18-20 nudos del ESE con ráfagas de 27.",
+    "Cheee, dejá todo a partir de las 15, que sopla hasta que cae el sol 🪁\n"
+    "El prono marca que va a estar fuerte!! 18-20 nudos del ESE con ráfagas de 27.\n"
+    "En este momento el pilote marca 16 nudos del ESE.\nHay playa!",
+    "Subió! El pilote marca 21 nudos del ESE (antes 16), está fuerte!!",
+    "Se está cortando 😕 El pilote marca 13 nudos del ESE (antes 21).",
+]
 
 
 # ---------- Telegram ----------
@@ -136,6 +149,9 @@ def procesar_mensajes(estado: dict) -> None:
             enviar(chat_id, "De nuevo en guardia 🪁")
         elif texto == "/pronostico":
             enviar(chat_id, resumen(u))
+        elif texto == "/prueba":
+            for ejemplo in EJEMPLOS:
+                enviar(chat_id, "🧪 PRUEBA\n" + ejemplo)
         elif texto == "/modelos":
             enviar(chat_id, calibracion.texto_balance(historial()))
         else:
