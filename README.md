@@ -38,7 +38,7 @@ Windguru no tiene API pública para bots (solo widgets), y WG y Zephr HD son mod
 ## Comandos del bot
 `/start`, `/spot`, `/deporte`, `/pronostico`, `/modelos`, `/pausa`, `/seguir`
 
-Los botones se procesan en la siguiente corrida (cada 30 min), así que la respuesta puede tardar un rato.
+Cada corrida chequea el viento y después se queda unos 27 minutos escuchando Telegram, así que los botones y comandos se contestan al toque (repo público: minutos de Actions gratis e ilimitados). Si justo hay un hueco entre corridas, la respuesta llega en la siguiente.
 
 ## Cómo se instala
 1. En Telegram, hablale a **@BotFather**, mandá `/newbot` y copiá el token.

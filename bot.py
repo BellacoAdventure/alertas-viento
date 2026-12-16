@@ -65,7 +65,8 @@ def tg(metodo: str, **params) -> dict:
     data = urllib.parse.urlencode(
         {k: json.dumps(v) if isinstance(v, (dict, list)) else v for k, v in params.items()}
     ).encode()
-    with urllib.request.urlopen(API + metodo, data=data, timeout=30) as r:
+    espera = int(params.get("timeout", 0)) if metodo == "getUpdates" else 0
+    with urllib.request.urlopen(API + metodo, data=data, timeout=30 + espera) as r:
         return json.load(r)
 
 
@@ -73,7 +74,10 @@ def enviar(chat_id: int, texto: str, botones: list[list[dict]] | None = None) ->
     params = {"chat_id": chat_id, "text": texto}
     if botones:
         params["reply_markup"] = {"inline_keyboard": botones}
-    tg("sendMessage", **params)
+    try:
+        tg("sendMessage", **params)
+    except Exception as e:  # p.ej. alguien bloqueó el bot: que no frene a los demás
+        print(f"No se pudo mandar a {chat_id}: {e}")
 
 
 def botones_spot() -> list[list[dict]]:
@@ -104,8 +108,9 @@ def usuario(estado: dict, chat_id: int) -> dict:
 
 # ---------- Comandos ----------
 
-def procesar_mensajes(estado: dict) -> None:
-    resp = tg("getUpdates", offset=estado["offset"], timeout=0)
+def procesar_mensajes(estado: dict, espera: int = 0) -> int:
+    """Procesa los mensajes nuevos. espera: segundos de long polling. Devuelve cuántos procesó."""
+    resp = tg("getUpdates", offset=estado["offset"], timeout=espera)
     for upd in resp.get("result", []):
         estado["offset"] = upd["update_id"] + 1
         if "callback_query" in upd:
@@ -125,7 +130,10 @@ def procesar_mensajes(estado: dict) -> None:
                     u["deportes"].append(valor)
                 nombres = ", ".join(viento.DEPORTES[d]["nombre"] for d in u["deportes"]) or "ninguno"
                 enviar(chat_id, f"Deportes: {nombres} ✅")
-            tg("answerCallbackQuery", callback_query_id=cq["id"])
+            try:  # si el botón es viejo Telegram ya no deja contestarlo; no pasa nada
+                tg("answerCallbackQuery", callback_query_id=cq["id"], text="✅ Guardado")
+            except Exception:
+                pass
             continue
 
         msg = upd.get("message") or {}
@@ -156,6 +164,7 @@ def procesar_mensajes(estado: dict) -> None:
             enviar(chat_id, calibracion.texto_balance(historial()))
         else:
             enviar(chat_id, AYUDA)
+    return len(resp.get("result", []))
 
 
 # ---------- Alertas ----------
@@ -369,6 +378,21 @@ def mandar_alertas(estado: dict) -> None:
         u["avisados"] = [c for c in u["avisados"] if c.split("|")[0] >= corte]
 
 
+def escuchar(estado: dict, minutos: float) -> None:
+    """Queda atento a Telegram un rato para contestar los botones al toque.
+    En un repo público los minutos de GitHub Actions son gratis e ilimitados."""
+    import time
+    hasta = time.time() + minutos * 60
+    while time.time() < hasta - 5:
+        try:
+            espera = int(min(50, max(1, hasta - time.time() - 5)))
+            if procesar_mensajes(estado, espera):
+                guardar(estado)
+        except Exception as e:
+            print(f"Error escuchando Telegram: {e}")
+            time.sleep(10)
+
+
 def main() -> None:
     if not os.environ.get("TELEGRAM_TOKEN"):
         sys.exit("Falta TELEGRAM_TOKEN: cargalo en Settings → Secrets and variables → Actions")
@@ -380,6 +404,8 @@ def main() -> None:
     except Exception as e:  # que una falla de datos no frene los avisos
         print(f"No se pudo guardar el historial: {e}")
     mandar_alertas(estado)
+    guardar(estado)
+    escuchar(estado, float(os.environ.get("ESCUCHAR_MINUTOS", "0")))
     guardar(estado)
 
 

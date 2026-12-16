@@ -2,9 +2,10 @@ name: Alertas de viento
 
 on:
   schedule:
-    # Cada 30 min de 6 a 23:30 hora argentina (09-02 UTC). De noche no avisa, así que no corre:
-    # con eso entra holgado en los 2000 minutos gratis por mes de un repo privado.
-    - cron: "*/30 0-2,9-23 * * *"
+    # Cada 30 min, todo el día. Cada corrida chequea el viento y después se queda ~27 min
+    # escuchando Telegram para contestar los botones al instante. Repo público = minutos gratis.
+    # (De noche no manda avisos de viento, ver HORA_SILENCIO en bot.py.)
+    - cron: "*/30 * * * *"
   workflow_dispatch:          # para correrlo a mano desde la pestaña Actions
 
 permissions:
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   chequear:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -28,10 +29,11 @@ jobs:
       - name: Chequear viento y mandar avisos
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          ESCUCHAR_MINUTOS: "27"
         run: python bot.py
       - name: Guardar estado
         run: |
           git config user.name "alertas-bot"
           git config user.email "alertas-bot@users.noreply.github.com"
           for f in estado.json historial.json wrf_cache.json; do [ -f "$f" ] && git add "$f"; done
-          git diff --cached --quiet || (git commit -m "Actualizar estado" && git push)
+          git diff --cached --quiet || (git commit -m "Actualizar estado" && (git push || (git pull --rebase -X theirs && git push)))
