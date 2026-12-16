@@ -355,11 +355,14 @@ def mandar_alertas(estado: dict) -> None:
 
 def main() -> None:
     if not os.environ.get("TELEGRAM_TOKEN"):
-        sys.exit("Falta TELEGRAM_TOKEN")
+        sys.exit("Falta TELEGRAM_TOKEN: cargalo en Settings → Secrets and variables → Actions")
     estado = cargar()
     procesar_mensajes(estado)
     guardar(estado)
-    aprender()
+    try:
+        aprender()
+    except Exception as e:  # que una falla de datos no frene los avisos
+        print(f"No se pudo guardar el historial: {e}")
     mandar_alertas(estado)
     guardar(estado)
 
