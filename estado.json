@@ -11,7 +11,8 @@
       "pausa": false,
       "avisados": [
         "2026-12-28|manana",
-        "2026-12-29|hoy"
+        "2026-12-29|hoy",
+        "2026-12-31|hoy"
       ],
       "ultimo_pilote": {
         "fecha": "2026-12-29",
